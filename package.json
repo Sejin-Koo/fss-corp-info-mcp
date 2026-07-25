@@ -1,0 +1,18 @@
+{
+  "name": "fss-corp-info-mcp",
+  "version": "1.0.0",
+  "description": "금융위원회 3종·예탁결제원·공정거래위원회 2종 기업정보 API를 통합하는 MCP 서버",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.29.0",
+    "zod": "^4.4.3",
+    "fast-xml-parser": "^4.5.0"
+  }
+}
