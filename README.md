@@ -85,6 +85,26 @@ PUBLIC_DATA_PORTAL_KEY=<공공데이터포털 일반 인증키(Decoding)>
 - 모든 도구에서 fast-xml-parser 기본 `parseTagValue: true`가 `resultCode: "00"`을 숫자
   0으로 파싱해버리는 문제(public-data-portal-mcp/kipris-mcp에서 반복 발견된 버그 클래스)를
   `parseTagValue: false`로 방지.
+- **페이지네이션 truncate 버그 (2026-07-26 발견·수정)**: `numOfRows` 기본값(10)보다
+  `totalCount`가 큰 경우 첫 페이지만 반환하고 자동으로 나머지를 채워주지 않는 문제가
+  실측 비교(dart-mcp와의 토큰/속도 비교 테스트 중) 과정에서 발견됨 — 포니링크
+  배당공시정보조회 totalCount=11인데 10건만 반환되던 사례. `fetchAllPages()` 헬퍼를 추가해
+  `get_corp_basic_info`/`get_financial_company_info`/`get_disclosure_info`/
+  `get_stock_issuance_info`/`get_circular_investment_status`/
+  `get_conglomerate_finance_status` 6개 도구가 totalCount에 도달할 때까지 자동으로 페이지를
+  순회해서 합쳐 반환하도록 수정(KSD 계열 3개는 애초에 페이지네이션 자체를 지원하지 않아
+  제외). 무한 확장을 막기 위해 최대 5페이지(기본 numOfRows 10 기준 최대 50건)까지만
+  자동 조회하고, 그 이상은 `truncated:true` + 안내 note와 함께 남은 건 반환.
+- **get_stock_issuance_info(basic)의 crno 필터 신뢰 불가 (2026-07-26 발견)**: 위 페이지네이션
+  버그를 고치다가 부작용으로 새로 드러남 — `crno`만으로 조회하면 그 회사로 필터링되지 않고
+  무관한 totalCount 1000짜리 전체 데이터가 그대로 반환됨. 공식
+  "오픈API 활용자가이드_금융위원회_주식발행정보.docx"의 요청 메시지 명세 표에는 `crno`가
+  항목구분 "0"(옵션 필터)으로 명시돼 있으나, 문서의 요청/응답 예제에는 crno를 실제로 넣은
+  사례가 없어 검증된 적이 없었고, 실측 결과 문서 스펙과 실제 API 동작이 어긋남을 확인
+  (`stckIssuCmpyNm`으로 걸면 정확히 1건만 반환되는 것으로 대조 확인). infoType=basic에서
+  crno만 있고 stckIssuCmpyNm이 없으면 응답에 경고 note를 자동으로 붙이도록 수정. 다른 3개
+  오퍼레이션(issuance/lockup/status)도 동일 위험이 있을 수 있으나 아직 개별 검증 전 — 향후
+  확인 필요.
 
 ## 이 서버가 하지 않는 것
 
