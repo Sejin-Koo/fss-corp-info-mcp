@@ -9,12 +9,12 @@
 https://fss-corp-info-mcp.vercel.app/api/mcp
 ```
 
-인증 불필요 (서버가 자체적으로 `PUBLIC_DATA_PORTAL_KEY` 환경변수를 보유).
+인증 불필요 (서버가 자체적으로 `DATA_PORTAL_KEY` 환경변수를 보유).
 
 ## 환경변수 (Vercel)
 
 ```
-PUBLIC_DATA_PORTAL_KEY=<공공데이터포털 일반 인증키(Decoding)>
+DATA_PORTAL_KEY=<공공데이터포털 일반 인증키>
 ```
 
 ## 제공 도구 (7개)
